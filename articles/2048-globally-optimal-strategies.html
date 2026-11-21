@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2048 - Globally Optimal Strategies | VaalbaraSpace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles/theme.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-brand" href="../index.html">VaalbaraSpace</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="article-topbar">
+      <a class="btn-secondary" href="../index.html">
+        <span class="mono" aria-hidden="true">&larr;</span>
+        <span>Back</span>
+      </a>
+    </div>
+
+    <article class="article-shell">
+      <header class="article-header">
+        <h1 class="article-title">2048 - Globally Optimal Strategies</h1>
+      </header>
+
+      <div class="article-body">
+        <div id="article-content" class="article-text"></div>
+      </div>
+    </article>
+  </main>
+
+  <script>
+    (async function loadArticle() {
+      const target = document.getElementById("article-content");
+      try {
+        const response = await fetch("./2048-globally-optimal-strategies.txt", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        target.textContent = await response.text();
+      } catch (err) {
+        target.className = "article-placeholder";
+        if (window.location.protocol === "file:") {
+          target.textContent =
+            "Could not load 2048-globally-optimal-strategies.txt directly over file://. View via GitHub Pages or a local HTTP server (e.g. python -m http.server).";
+        } else {
+          target.textContent = "Failed to load article content.";
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

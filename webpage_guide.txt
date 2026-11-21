@@ -1,0 +1,165 @@
+================================================================================
+2048 POLYOMINO COMPLEXITY - VISUAL THEME & STYLE GUIDE
+================================================================================
+
+Purpose: Color preferences, surface styling, 2048 tile palette, and visual
+definitions for "Golden" and "Galactic" objects on the webpage.
+
+
+--------------------------------------------------------------------------------
+1. PAGE THEME & COLOR PREFERENCES
+--------------------------------------------------------------------------------
+Overall Look:
+  Matte dark-slate observatory theme matching the project's classifier app.
+  Keep everyday UI elements and common table cards cool and understated so that
+  Golden and Galactic objects immediately catch the eye.
+
+Core UI & Surface Colors:
+  - Main page background:            #1E2024
+  - Card / panel surface:            #272A30
+  - Elevated header / table header:  #2F333B
+  - Borders:                         #3C414B
+  - Secondary controls / inputs:     bg #343944  | border #4E5564
+  - Primary text:                    #E5E7EB
+  - Secondary / muted text:          #9CA3AF
+  - Primary accent / buttons:        #2563EB  (hover/highlight: #3B82F6)
+
+Plot / Chart Canvas Colors:
+  - Plot background:                 #1F2228
+  - Major grid lines:                #353A44
+  - Minor grid lines:                #282C34
+  - Axis lines:                      #6E7687
+  - Highlight / extrema markers:     #F87171  (labels: #FCA5A5)
+
+Polyomino Board & Shape Colors:
+  - Interactive grid background:     #32363F  (empty slot: #404550)
+  - Empty cell inside a shape:       fill #474D59  | border #646C7D
+  - Active / highlighted cell:       fill #F59E0B  | hover #FBBF24 | border #B45309
+
+Typography Preference:
+  - Headings & article prose: Clean sans-serif (e.g., Inter or Segoe UI).
+  - Labels, coordinates, and expressions: Clean monospace (e.g., JetBrains Mono
+    or Consolas).
+
+Standard (Non-Rare) Tier Badges:
+  - Complex Table:                   bg #3F2A1A  | text #FDBA74
+  - Trivial Table:                   bg #363B45  | text #E5E7EB
+  - Simple Table (Type 1):           bg #193829  | text #86EFAC
+
+
+--------------------------------------------------------------------------------
+2. GOLDEN OBJECTS (DEFINITION & VISUAL STYLE)
+--------------------------------------------------------------------------------
+What Counts as Golden (1-Star Tier):
+  Special rare infinite families rather than one-off anomalies. There are two
+  sub-levels inside this tier:
+    - Simple Table (Type 2): Lower golden rank, rendered with a subtle gold
+      glow and lighter sparkle intensity.
+    - I8 Table: Higher golden rank, rendered with a brighter specular gold
+      finish and stronger sparkles.
+
+Golden Color Palette:
+  - Card header tints:
+      * Simple Table (Type 2):       #2D2A23
+      * I8 Table:                    #322B1E
+  - Card title text:                 #FEF3C7
+  - Secondary metadata text:         #FDE68A
+  - Accents / expand chevron:        #FBBF24
+  - Badges:
+      * ✦ Simple Table (Type 2) ✦    bg #362D1A  | text #F5CB62  | border #CA8A04
+      * ✦ I8 Table ✦                 bg #3E3218  | text #FCD34D  | border #F59E0B
+
+Visual Treatment (Borders & Sparkles):
+  - Sweeping diagonal metallic gold border gradient:
+      * Subtle (Simple Type 2):
+        #B45309 -> #CA8A04 -> #FBBF24 -> #CA8A04 -> #B45309
+        paired with a soft inner #FEF08A rim (~31% opacity).
+      * Bright (I8 Table):
+        #B45309 -> #F59E0B -> #FFFBEB (white-gold flash) -> #FBBF24 -> #B45309
+        paired with a brighter inner #FEF08A rim (~47% opacity).
+  - 4-pointed diamond sparkle stars (#FBBF24 rays with a pure #FFFFFF pinpoint
+    center) gently pulsing around the frame: sparser and softer for Simple
+    Type 2, slightly larger and more numerous for I8 Table.
+
+
+--------------------------------------------------------------------------------
+3. GALACTIC OBJECTS (DEFINITION & VISUAL STYLE)
+--------------------------------------------------------------------------------
+What Counts as Galactic (2-Star Void / Anomaly Tier):
+  The rarest, top-tier objects in the taxonomy:
+    - Singular Table: Sporadic anomalies outside every known infinite family.
+    - Constant Trivial Table: Theoretical constant-probability tier.
+    - Monomino Table: Hidden 1x1 easter egg tier.
+
+Galactic Color Palette (Deep Void + Antimatter Purple / Magenta / Crimson):
+  - Outer deep-space background:     #090612
+  - Inner inset surface (previews,
+    detail boxes, chart frames):     #140D22
+  - Deep violet border base:         #581C87
+  - Antimatter purple:               #A855F7
+  - Antimatter magenta:              #EC4899
+  - Antimatter crimson:              #EF4444
+  - Card title text:                 #FAF5FF
+  - Subtitle / secondary text:       #D8B4FE
+  - Accents / chevron / time text:   #F472B6 / #FDA4AF
+  - Badges:
+      * ✦✦ Singular Table ✦✦         bg #140D22  | text #E9D5FF  | border #A855F7
+      * ✦✦ Constant Trivial Table ✦✦ bg #140D22  | text #F5D0FE  | border #A855F7
+      * ✦✦ Monomino Table ✦✦         bg #140D22  | text #E9D5FF  | border #A855F7
+
+Visual Treatment (Layered Space Composition):
+  - Deep Void & Nebula Backdrop:
+    Layer a soft off-center radial nebula over the #090612 void background
+    fading from #3B0764 -> #581C87 -> #7F1D1D -> #1E1135 -> transparent.
+  - Cosmic Grain & Starfield:
+    Add a faint space-dust grain texture plus tiny twinkling star specks in
+    lavender (#F5D0FE) and rose-white (#FECACA).
+  - Gravitational Lensing Arcs:
+    Thin, gently animated curvature arcs warping past the card focus in
+    alternating #A855F7 and #EF4444 at low opacity (keeping dark solid shapes
+    out of text areas so readability stays crisp).
+  - Antimatter Border & Twin Sparkles:
+    Thick rounded border with an animated gradient sweep:
+    #581C87 -> #A855F7 -> #EF4444 -> #EC4899 -> #581C87
+    accented by a faint crimson inner rim (rgba(239, 68, 68, 0.45)) and pulsing
+    4-pointed sparkles alternating crimson (#EF4444 rays, #FECACA core) and
+    violet (#A855F7 rays, #F3E8FF core).
+
+
+--------------------------------------------------------------------------------
+4. 2048 TILE COLORS
+--------------------------------------------------------------------------------
+A. Primary Palette: Green -> Purple -> Red Spectrum (Classifier Default)
+   This keeps white text readable on dark surfaces and avoids yellow/gold tones
+   so tiles never clash visually with Golden card borders.
+
+     Empty cell:   #474D59  (border #646C7D)
+     2:            #16A34A
+     4:            #2A8E6B
+     8:            #3F798B
+     16:           #5364AC
+     32:           #684FCC
+     64:           #7C3AED
+     128:          #8F36C5
+     256:          #A2329D
+     512:          #B62E76
+     1024:         #C92A4E
+     2048+:        #DC2626
+
+   Tile Label Styling:
+     - Bold centered #FFFFFF text with a subtle dark shadow
+       (rgba(0, 0, 0, 0.43), 1px downward offset) and a slightly darker tile
+       border.
+
+B. Optional Classic 2048 Palette (Reference Only)
+   Note: Classic 128-2048 tiles are gold/yellow, which can blend into Golden
+   tier borders if used inside Golden cards.
+
+     Board bg: #BBADA0  |  Empty cell: #CDC1B4
+     2:    #EEE4DA (text #776E65)     4:    #EDE0C8 (text #776E65)
+     8:    #F2B179 (text #F9F6F2)     16:   #F59563 (text #F9F6F2)
+     32:   #F67C5F (text #F9F6F2)     64:   #F65E3B (text #F9F6F2)
+     128:  #EDCF72 (text #F9F6F2)     256:  #EDCC61 (text #F9F6F2)
+     512:  #EDC850 (text #F9F6F2)     1024: #EDC53F (text #F9F6F2)
+     2048: #EDC22E (text #F9F6F2)
+================================================================================
