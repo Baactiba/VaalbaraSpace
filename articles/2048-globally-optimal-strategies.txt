@@ -1,1 +1,12 @@
-Dummy article text. Replace the contents of this file with your article.
+\title{Finding 2048 Tables with a Globally Optimal Strategy}
+\n\n
+In most 2048 tables, there are many many optimal strategies depending on the 4 spawn rate. Take, for example, the following board:\n
+\2048board{Standard}{2,./0,4}{For the goal of making an 8 tile, the optimal move depends on the spawn rate.}
+Not every table is like this. For example: 1x2-8. Always going left if possible is an optimal strategy no matter the spawn rate.\n
+When you have a strategy, you can define its success rate as a function of the spawn rate $x$. Let's figure out the polynomial for the 1x2-8 table:\n
+\2048Board{Standard}{2,2}{Success rate: $x$. Chance: $(1-x)^{2}$.}
+\2048Board{Standard}{2,4}{Success rate: $0$. Chance: $x(1-x)$.}
+\2048Board{Standard}{4,2}{Success rate: $0$. Chance: $x(1-x)$.}
+\2048Board{Standard}{4,4}{Success rate: $1$. Chance: $x^{2}$.}
+Total success rate: $x^{3} - x^{2} - x$.\n
+Every strategy for every table can be represented as a polynomial.

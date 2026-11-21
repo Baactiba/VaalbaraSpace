@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2048 - Globally Optimal Strategies | VaalbaraSpace</title>
+  <title>Finding 2048 Tables with a Globally Optimal Strategy | VaalbaraSpace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <link rel="stylesheet" href="../styles/theme.css">
 </head>
 <body>
@@ -26,34 +27,33 @@
 
     <article class="article-shell">
       <header class="article-header">
-        <h1 class="article-title">2048 - Globally Optimal Strategies</h1>
+        <h1 id="article-title" class="article-title">Finding 2048 Tables with a Globally Optimal Strategy</h1>
       </header>
 
-      <div class="article-body">
-        <div id="article-content" class="article-text"></div>
+      <div id="article-content" class="article-body">
+        <p class="article-paragraph">In most 2048 tables, there are many many optimal strategies depending on the 4 spawn rate. Take, for example, the following board:</p>
+        <div class="board-row"><figure class="board-card"><div class="poly-grid" style="grid-template-columns: repeat(2, auto);"><div class="tile tile-2">2</div><div class="tile tile-nonshape" aria-hidden="true"></div><div class="tile tile-empty" aria-label="empty cell"></div><div class="tile tile-4">4</div></div><p class="board-caption">For the goal of making an 8 tile, the optimal move depends on the spawn rate.</p></figure></div>
+        <p class="article-paragraph">Not every table is like this. For example: 1x2-8. Always going left if possible is an optimal strategy no matter the spawn rate.</p>
+        <p class="article-paragraph">When you have a strategy, you can define its success rate as a function of the spawn rate <span class="math-inline" data-tex="x">x</span>. Let&#x27;s figure out the polynomial for the 1x2-8 table:</p>
+        <div class="board-row"><figure class="board-card"><div class="poly-grid" style="grid-template-columns: repeat(2, auto);"><div class="tile tile-2">2</div><div class="tile tile-2">2</div></div><p class="board-caption">Success rate: <span class="math-inline" data-tex="x">x</span>. Chance: <span class="math-inline" data-tex="(1-x)^{2}">(1-x)<sup>2</sup></span>.</p></figure><figure class="board-card"><div class="poly-grid" style="grid-template-columns: repeat(2, auto);"><div class="tile tile-2">2</div><div class="tile tile-4">4</div></div><p class="board-caption">Success rate: <span class="math-inline" data-tex="0">0</span>. Chance: <span class="math-inline" data-tex="x(1-x)">x(1-x)</span>.</p></figure><figure class="board-card"><div class="poly-grid" style="grid-template-columns: repeat(2, auto);"><div class="tile tile-4">4</div><div class="tile tile-2">2</div></div><p class="board-caption">Success rate: <span class="math-inline" data-tex="0">0</span>. Chance: <span class="math-inline" data-tex="x(1-x)">x(1-x)</span>.</p></figure><figure class="board-card"><div class="poly-grid" style="grid-template-columns: repeat(2, auto);"><div class="tile tile-4">4</div><div class="tile tile-4">4</div></div><p class="board-caption">Success rate: <span class="math-inline" data-tex="1">1</span>. Chance: <span class="math-inline" data-tex="x^{2}">x<sup>2</sup></span>.</p></figure></div>
+        <p class="article-paragraph">Total success rate: <span class="math-inline" data-tex="x^{3} - x^{2} - x">x<sup>3</sup> - x<sup>2</sup> - x</span>.</p>
+        <p class="article-paragraph">Every strategy for every table can be represented as a polynomial.</p>
       </div>
     </article>
   </main>
 
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="../scripts/article-compiler.js"></script>
   <script>
-    (async function loadArticle() {
-      const target = document.getElementById("article-content");
-      try {
-        const response = await fetch("./2048-globally-optimal-strategies.txt", { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
-        }
-        target.textContent = await response.text();
-      } catch (err) {
-        target.className = "article-placeholder";
-        if (window.location.protocol === "file:") {
-          target.textContent =
-            "Could not load 2048-globally-optimal-strategies.txt directly over file://. View via GitHub Pages or a local HTTP server (e.g. python -m http.server).";
-        } else {
-          target.textContent = "Failed to load article content.";
-        }
+    window.addEventListener("DOMContentLoaded", function () {
+      if (window.ArticleCompiler) {
+        window.ArticleCompiler.hydrateArticle({
+          titleId: "article-title",
+          bodyId: "article-content",
+          sourceUrl: "./2048-globally-optimal-strategies.txt"
+        });
       }
-    })();
+    });
   </script>
 </body>
 </html>

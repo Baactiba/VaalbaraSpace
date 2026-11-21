@@ -37,7 +37,7 @@ Polyomino Board & Shape Colors:
   - Active / highlighted cell:       fill #F59E0B  | hover #FBBF24 | border #B45309
 
 Typography Preference:
-  - Headings & article prose: Clean sans-serif (e.g., Inter or Segoe UI).
+  - Headings & article prose: EB Garamond.
   - Labels, coordinates, and expressions: Clean monospace (e.g., JetBrains Mono
     or Consolas).
 
