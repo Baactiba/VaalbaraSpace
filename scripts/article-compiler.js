@@ -357,45 +357,38 @@
       ? '<p class="board-caption">' + renderInline(node.caption) + "</p>"
       : "";
 
+    const infoHtml =
+      badgeHtml || captionHtml
+        ? '<div class="board-info">' + badgeHtml + captionHtml + "</div>"
+        : "";
+
     return (
       '<figure class="' +
       cardClasses +
       '">' +
       sparklesHtml +
-      badgeHtml +
       '<div class="poly-grid" style="grid-template-columns: repeat(' +
       cols +
       ', auto);">' +
       cellsHtml +
       "</div>" +
-      captionHtml +
+      infoHtml +
       "</figure>"
     );
   }
 
   function renderCompiledBody(nodes) {
     let html = "";
-    let i = 0;
-    while (i < nodes.length) {
-      const node = nodes[i];
+    for (const node of nodes) {
       if (node.type === "board") {
-        html += '<div class="board-row">';
-        while (i < nodes.length && nodes[i].type === "board") {
-          html += renderBoardHtml(nodes[i]);
-          i++;
-        }
-        html += "</div>";
-        continue;
-      }
-
-      if (node.type === "section") {
+        html += '<div class="board-row">' + renderBoardHtml(node) + "</div>";
+      } else if (node.type === "section") {
         html += '<h2 class="article-section">' + renderInline(node.text) + "</h2>";
       } else if (node.type === "subsection") {
         html += '<h3 class="article-subsection">' + renderInline(node.text) + "</h3>";
       } else if (node.type === "paragraph") {
         html += '<p class="article-paragraph">' + renderInline(node.text) + "</p>";
       }
-      i++;
     }
     return html;
   }

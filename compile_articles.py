@@ -354,34 +354,28 @@ def render_board_html(node: dict[str, str]) -> str:
     sparkles_html = render_sparkles(int(meta["sparkles"]), str(meta["sparkle_type"]))
     caption_html = f'<p class="board-caption">{render_inline(node["caption"])}</p>' if node["caption"] else ""
 
+    info_html = f'<div class="board-info">{badge_html}{caption_html}</div>' if (badge_html or caption_html) else ""
+
     return (
         f'<figure class="{card_classes}">'
-        f"{sparkles_html}{badge_html}"
+        f"{sparkles_html}"
         f'<div class="poly-grid" style="grid-template-columns: repeat({cols}, auto);">{"".join(cells)}</div>'
-        f"{caption_html}"
+        f"{info_html}"
         f"</figure>"
     )
 
 
 def render_compiled_body(nodes: list[dict[str, str]]) -> str:
     out: list[str] = []
-    i = 0
-    while i < len(nodes):
-        node = nodes[i]
+    for node in nodes:
         if node["type"] == "board":
-            boards: list[str] = []
-            while i < len(nodes) and nodes[i]["type"] == "board":
-                boards.append(render_board_html(nodes[i]))
-                i += 1
-            out.append(f'        <div class="board-row">{"".join(boards)}</div>')
-            continue
-        if node["type"] == "section":
+            out.append(f'        <div class="board-row">{render_board_html(node)}</div>')
+        elif node["type"] == "section":
             out.append(f'        <h2 class="article-section">{render_inline(node["text"])}</h2>')
         elif node["type"] == "subsection":
             out.append(f'        <h3 class="article-subsection">{render_inline(node["text"])}</h3>')
         elif node["type"] == "paragraph":
             out.append(f'        <p class="article-paragraph">{render_inline(node["text"])}</p>')
-        i += 1
     return "\n".join(out)
 
 
