@@ -1,4 +1,4 @@
-\title{Finding 2048 Tables with a Globally Optimal Strategy}
+\title{Finding 2048 Tables with a Globally Optimal Strategy (Unfinished)}
 \n\n
 In most 2048 tables, there are many many optimal strategies depending on the 4 spawn rate. Take, for example, the following board:\n
 \2048board{Standard}{2,./0,4}{For the goal of making an 8 tile, the optimal move depends on the spawn rate.}
