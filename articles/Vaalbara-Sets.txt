@@ -1,0 +1,29 @@
+\title{Vaalbara Series & Vaalbara Sets}
+\n\n
+This article will first define Vaalbara Sets, then the Vaalbara Series, and then detail an interesting related conjecture.\n
+A Vaalbara Set is a set of natural numbers such that if you take the union of the set, the set of sums of subsets of size 2 or greater, and the set of products of subsets of size 2 or greater, there are no repeats.
+For example: {2, 9, 185}. The set is {2, 9, 185}, the sums are {11, 187, 194, 196}, and the products are {18, 370, 1665, 3330}. Their union is {2, 9, 11, 18, 185, 187, 194, 196, 370, 1665, 3330}. They are all distinct so the set is a Vaalbara set.\n
+If you were to choose a few random natural numbers, they are almost certainly a Vaalbara set. However, Vaalbara sets with small sums are extremely rare, and I thought it would be interesting to measure this.\n
+That's the premise of the Vaalbara Series: V(n) = the smallest sum of any Vaalbara set of length n. Now let's get into the first few terms of the series.\n
+V(1) = 1, formed by {1}\n
+V(2) = 5, formed by {2, 3}\n
+These first two are quite trivial. You could figure out the next by hand, and maybe V(4) by hand given enough time.\n
+V(3) = 11, formed by {2, 4, 5}\n
+V(4) = 23, formed by {2, 4, 5, 12} and {4, 5, 6, 8}\n
+To calculate the next one, you can use an extremely unoptimal brute force algorithm and come to the correct conclusion.\n
+V(5) = 47, formed by {4, 8, 9, 10, 16}\n
+For the next three results, I used a BFS algorithm where I iteratively build sets of a length, and then see which values I can add onto them. This is viable for solving up to V(9).\n
+V(6) = 87, formed by {8, 9, 10, 12, 16, 32}\n
+V(7) = 183, formed by {12, 13, 18, 20, 24, 28, 68}, {13,14,16,18,22,28,72}, and {13,14,16,20,24,32,64}\n
+V(8) = 339, formed by {16, 17, 20, 22, 24, 32, 64, 144}\n
+Beyond this, I think the best algorithms are multithreaded DFS algorithms that abuse cache locality and SIMD operations. While everything up to this point was solved some time before mid-2024, V(9) was solved on 29 Jan 2025.\n
+V(9) = 672, formed by {22, 27, 28, 32, 40, 48, 64, 128, 283}\n
+On 18 April 2025, I discovered the current V(10) candidate, which I am highly confident is the global minimum for length 10 Vaalbara sets. I could confirm this with a 48-hour computation, but I'd rather optimize the algorithm first.\n
+V(10) \leq 1237, formed by {33, 41, 43, 44, 45, 49, 65, 131, 262, 524}\n
+On the same day, Pialba found a set that still represents the lower bound for V(11), although I later found another set tying it:\n
+V(11) \leq 2495, formed by {49, 50, 52, 56, 64, 80, 96, 128, 256, 576, 1088} and {46, 52, 53, 56, 64, 80, 96, 128, 256, 576, 1088}.\n
+V(12) \leq 4819, formed by {64, 69, 72, 74, 76, 80, 96, 128, 256, 576, 1088, 2240}.
+\n\n\n
+Something interesting is that many of the optimal and near-optimal sets come from a construction of a prefix of {1, 2, 4, 9, 17, 35} multiplied by a power of two, and some other numbers. Indeed, there is a way to construct sets near the optimum leveraging this. As n approaches infinity, this construction can generate Vaalbara sets of length n with sums approaching 13/12*2^n.\n
+Arising from this is Conjecture 1: Vaalbara Ratio Conjecture. Is lim_n->\inf V(n)/2^n 1?\n
+Another observation is that V(n) so far is always odd, with the exception of at n=9. With so few elements calculated, this could just be a matter of chance, but it is interesting.
