@@ -29,7 +29,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <body>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="site-brand" href="../index.html">VaalbaraSpace</a>
+      <a class="site-brand" href="../index.html">Vaalbara Space</a>
     </div>
   </header>
 
@@ -102,13 +102,70 @@ def read_braced_arg(src: str, start_idx: int) -> tuple[str, int] | None:
     return "".join(out), i
 
 
+BARE_MATH_SYMBOLS = {
+    "leq": "≤",
+    "geq": "≥",
+    "neq": "≠",
+    "infty": "∞",
+    "to": "→",
+    "rightarrow": "→",
+    "cdot": "·",
+    "times": "×",
+    "pm": "±",
+    "approx": "≈",
+    "equiv": "≡",
+}
+
+
 def format_math_fallback(tex: str) -> str:
-    s = html.escape(tex.strip(), quote=True)
-    s = re.sub(r"\^\{([^}]+)\}", r"<sup>\1</sup>", s)
-    s = re.sub(r"_\{([^}]+)\}", r"<sub>\1</sub>", s)
-    s = re.sub(r"\^([A-Za-z0-9])", r"<sup>\1</sup>", s)
-    s = re.sub(r"_([A-Za-z0-9])", r"<sub>\1</sub>", s)
-    return s
+    out: list[str] = []
+    i = 0
+    src = tex.strip()
+    n = len(src)
+
+    while i < n:
+        if src[i] == "\\":
+            rest = src[i:]
+            frac_m = re.match(r"^\\frac(?![a-zA-Z])", rest)
+            if frac_m:
+                num = read_braced_arg(src, i + len(frac_m.group(0)))
+                den = read_braced_arg(src, num[1]) if num else None
+                if num and den:
+                    out.append(
+                        f'<span class="frac-fallback"><span class="frac-num">{format_math_fallback(num[0])}</span>'
+                        f'<span class="frac-den">{format_math_fallback(den[0])}</span></span>'
+                    )
+                    i = den[1]
+                    continue
+
+            sym_m = re.match(r"^\\([a-zA-Z]+)", rest)
+            if sym_m:
+                name = sym_m.group(1)
+                if name in BARE_MATH_SYMBOLS:
+                    out.append(BARE_MATH_SYMBOLS[name])
+                    i += len(sym_m.group(0))
+                    continue
+                if name == "lim":
+                    out.append("lim")
+                    i += len(sym_m.group(0))
+                    continue
+
+        if src[i] in ("^", "_"):
+            tag = "sup" if src[i] == "^" else "sub"
+            braced = read_braced_arg(src, i + 1)
+            if braced:
+                out.append(f"<{tag}>{format_math_fallback(braced[0])}</{tag}>")
+                i = braced[1]
+                continue
+            if i + 1 < n and src[i + 1].isalnum():
+                out.append(f"<{tag}>{html.escape(src[i + 1], quote=True)}</{tag}>")
+                i += 2
+                continue
+
+        out.append(html.escape(src[i], quote=True))
+        i += 1
+
+    return "".join(out)
 
 
 def render_inline(text: str) -> str:
@@ -147,17 +204,47 @@ def render_inline(text: str) -> str:
                 continue
 
         if text[i] == "\\":
-            m = re.match(r"^\\(textbf|textit|emph|texttt)\b", text[i:])
+            rest = text[i:]
+            m = re.match(r"^\\(textbf|textit|emph|texttt|set)\b", rest)
             if m:
                 cmd = m.group(1)
                 arg = read_braced_arg(text, i + len(m.group(0)))
                 if arg is not None:
                     val, next_idx = arg
-                    inner = html.escape(val, quote=True) if cmd == "texttt" else render_inline(val)
-                    tag = "strong" if cmd == "textbf" else "code" if cmd == "texttt" else "em"
-                    out.append(f"<{tag}>{inner}</{tag}>")
+                    if cmd == "set":
+                        trimmed = val.strip()
+                        if trimmed.startswith("{") and trimmed.endswith("}"):
+                            trimmed = trimmed[1:-1].strip()
+                        out.append(f'<span class="set-chip">{{{render_inline(trimmed)}}}</span>')
+                    else:
+                        inner = html.escape(val, quote=True) if cmd == "texttt" else render_inline(val)
+                        tag = "strong" if cmd == "textbf" else "code" if cmd == "texttt" else "em"
+                        out.append(f"<{tag}>{inner}</{tag}>")
                     i = next_idx
                     continue
+
+            frac_m = re.match(r"^\\frac(?![a-zA-Z])", rest)
+            if frac_m:
+                num = read_braced_arg(text, i + len(frac_m.group(0)))
+                den = read_braced_arg(text, num[1]) if num else None
+                if num and den:
+                    tex = f"\\frac{{{num[0]}}}{{{den[0]}}}"
+                    out.append(
+                        f'<span class="math-inline" data-tex="{html.escape(tex, quote=True)}">'
+                        f"{format_math_fallback(tex)}</span>"
+                    )
+                    i = den[1]
+                    continue
+
+            sym_m = re.match(r"^\\([a-zA-Z]+)", rest)
+            if sym_m and sym_m.group(1) in BARE_MATH_SYMBOLS:
+                cmd = f"\\{sym_m.group(1)}"
+                out.append(
+                    f'<span class="math-inline" data-tex="{cmd}">'
+                    f"{BARE_MATH_SYMBOLS[sym_m.group(1)]}</span>"
+                )
+                i += len(sym_m.group(0))
+                continue
 
         out.append(html.escape(text[i], quote=True))
         i += 1
@@ -234,7 +321,7 @@ def parse_article(raw_source: str) -> tuple[str | None, list[dict[str, str]]]:
                     continue
 
         if src[cursor] == "\\":
-            m = re.match(r"^\\(title|section|subsection|2048board|2048Board)\b", src[cursor:])
+            m = re.match(r"^\\(title|section|subsection|conjecture|Conjecture|2048board|2048Board)\b", src[cursor:])
             if m:
                 cmd = m.group(1).lower()
                 if cmd == "2048board":
@@ -252,6 +339,31 @@ def parse_article(raw_source: str) -> tuple[str | None, list[dict[str, str]]]:
                             }
                         )
                         cursor = arg3[1]
+                        prose_start = cursor
+                        continue
+                elif cmd == "conjecture":
+                    arg1 = read_braced_arg(src, cursor + len(m.group(0)))
+                    if arg1:
+                        arg2 = read_braced_arg(src, arg1[1])
+                        emit_prose_paragraphs(src[prose_start:cursor], nodes)
+                        if arg2:
+                            nodes.append(
+                                {
+                                    "type": "conjecture",
+                                    "title": arg1[0].strip(),
+                                    "body": arg2[0].strip(),
+                                }
+                            )
+                            cursor = arg2[1]
+                        else:
+                            nodes.append(
+                                {
+                                    "type": "conjecture",
+                                    "title": "Conjecture",
+                                    "body": arg1[0].strip(),
+                                }
+                            )
+                            cursor = arg1[1]
                         prose_start = cursor
                         continue
                 else:
@@ -365,11 +477,30 @@ def render_board_html(node: dict[str, str]) -> str:
     )
 
 
+def render_conjecture_html(node: dict[str, str]) -> str:
+    body_nodes: list[dict[str, str]] = []
+    emit_prose_paragraphs(node["body"], body_nodes)
+    body_html = (
+        "".join(f"<p>{render_inline(n['text'])}</p>" for n in body_nodes)
+        if body_nodes
+        else f"<p>{render_inline(node['body'])}</p>"
+    )
+    title_html = render_inline(node.get("title") or "Conjecture")
+    return (
+        f'        <aside class="conjecture-box">'
+        f'<div class="conjecture-header">{title_html}</div>'
+        f'<div class="conjecture-body">{body_html}</div>'
+        f"</aside>"
+    )
+
+
 def render_compiled_body(nodes: list[dict[str, str]]) -> str:
     out: list[str] = []
     for node in nodes:
         if node["type"] == "board":
             out.append(f'        <div class="board-row">{render_board_html(node)}</div>')
+        elif node["type"] == "conjecture":
+            out.append(render_conjecture_html(node))
         elif node["type"] == "section":
             out.append(f'        <h2 class="article-section">{render_inline(node["text"])}</h2>')
         elif node["type"] == "subsection":
@@ -387,7 +518,7 @@ def compile_all() -> None:
         article_title = title or fallback_title
         body_html = render_compiled_body(nodes)
         html_out = HTML_TEMPLATE.format(
-            page_title=html.escape(f"{article_title} | VaalbaraSpace", quote=True),
+            page_title=html.escape(f"{article_title} | Vaalbara Space", quote=True),
             article_title=html.escape(article_title, quote=True),
             article_body=body_html,
             txt_filename=txt_path.name,

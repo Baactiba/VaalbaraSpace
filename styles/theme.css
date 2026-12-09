@@ -292,11 +292,13 @@ pre,
 }
 
 .article-section {
-  margin: 2.2rem 0 0.85rem 0;
+  margin: 2.3rem 0 0.95rem 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--border-default);
   font-family: var(--font-prose);
   font-size: 1.65rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #fca5a5;
 }
 
 .article-subsection {
@@ -304,7 +306,20 @@ pre,
   font-family: var(--font-prose);
   font-size: 1.35rem;
   font-weight: 600;
-  color: var(--text-primary);
+  color: #fca5a5;
+}
+
+.set-chip {
+  display: inline;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: #fecaca;
+  background-color: #1b1d22;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 5px;
+  padding: 0.06em 0.4em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .article-placeholder {
@@ -320,7 +335,7 @@ pre,
 }
 
 .math-inline .katex {
-  font-size: 1em;
+  font-size: 1.05em;
 }
 
 .math-display {
@@ -328,6 +343,61 @@ pre,
   margin: 1.25rem auto;
   overflow-x: auto;
   text-align: center;
+}
+
+.frac-fallback {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 0.14em;
+  line-height: 1.05;
+  font-size: 0.85em;
+}
+
+.frac-num {
+  padding: 0 0.2em 0.08em 0.2em;
+  border-bottom: 1px solid currentColor;
+}
+
+.frac-den {
+  padding: 0.08em 0.2em 0 0.2em;
+}
+
+/* Conjecture Callout */
+.conjecture-box {
+  margin: 1.75rem 0;
+  padding: 1.2rem 1.45rem;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.13), rgba(27, 29, 34, 0.98) 65%);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  border-left: 4px solid #ef4444;
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.12);
+  text-align: left;
+}
+
+.conjecture-header {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-prose);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #fca5a5;
+  letter-spacing: 0.01em;
+}
+
+.conjecture-body {
+  color: #fecaca;
+  font-family: var(--font-prose);
+  font-size: 1.22rem;
+  line-height: 1.65;
+}
+
+.conjecture-body p {
+  margin: 0;
+}
+
+.conjecture-body p + p {
+  margin-top: 0.75rem;
 }
 
 /* 2048 Board Lines (Board on Left, Description on Right) */

@@ -47,13 +47,80 @@
     return { value: out, nextIndex: i };
   }
 
+  const BARE_MATH_SYMBOLS = {
+    leq: "≤",
+    geq: "≥",
+    neq: "≠",
+    infty: "∞",
+    to: "→",
+    rightarrow: "→",
+    cdot: "·",
+    times: "×",
+    pm: "±",
+    approx: "≈",
+    equiv: "≡",
+  };
+
   function formatMathFallback(tex) {
-    let s = escapeHtml(tex.trim());
-    s = s.replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>");
-    s = s.replace(/_\{([^}]+)\}/g, "<sub>$1</sub>");
-    s = s.replace(/\^([A-Za-z0-9])/g, "<sup>$1</sup>");
-    s = s.replace(/_([A-Za-z0-9])/g, "<sub>$1</sub>");
-    return s;
+    let out = "";
+    let i = 0;
+    const src = tex.trim();
+
+    while (i < src.length) {
+      if (src[i] === "\\") {
+        const rest = src.slice(i);
+        const fracMatch = rest.match(/^\\frac(?![a-zA-Z])/);
+        if (fracMatch) {
+          const num = readBracedArg(src, i + fracMatch[0].length);
+          const den = num ? readBracedArg(src, num.nextIndex) : null;
+          if (num && den) {
+            out +=
+              '<span class="frac-fallback"><span class="frac-num">' +
+              formatMathFallback(num.value) +
+              '</span><span class="frac-den">' +
+              formatMathFallback(den.value) +
+              "</span></span>";
+            i = den.nextIndex;
+            continue;
+          }
+        }
+
+        const symMatch = rest.match(/^\\([a-zA-Z]+)/);
+        if (symMatch) {
+          const name = symMatch[1];
+          if (BARE_MATH_SYMBOLS[name]) {
+            out += BARE_MATH_SYMBOLS[name];
+            i += symMatch[0].length;
+            continue;
+          }
+          if (name === "lim") {
+            out += "lim";
+            i += symMatch[0].length;
+            continue;
+          }
+        }
+      }
+
+      if (src[i] === "^" || src[i] === "_") {
+        const tag = src[i] === "^" ? "sup" : "sub";
+        const braced = readBracedArg(src, i + 1);
+        if (braced) {
+          out += "<" + tag + ">" + formatMathFallback(braced.value) + "</" + tag + ">";
+          i = braced.nextIndex;
+          continue;
+        }
+        if (i + 1 < src.length && /[A-Za-z0-9]/.test(src[i + 1])) {
+          out += "<" + tag + ">" + escapeHtml(src[i + 1]) + "</" + tag + ">";
+          i += 2;
+          continue;
+        }
+      }
+
+      out += escapeHtml(src[i]);
+      i++;
+    }
+
+    return out;
   }
 
   function renderInline(text) {
@@ -103,25 +170,63 @@
         }
       }
 
-      // Inline text formatting commands
+      // Inline commands outside $...$
       if (text[i] === "\\") {
         const rest = text.slice(i);
-        const cmdMatch = rest.match(/^\\(textbf|textit|emph|texttt)\b/);
+        const cmdMatch = rest.match(/^\\(textbf|textit|emph|texttt|set)\b/);
         if (cmdMatch) {
           const cmd = cmdMatch[1];
           const arg = readBracedArg(text, i + cmdMatch[0].length);
           if (arg) {
-            const inner = cmd === "texttt" ? escapeHtml(arg.value) : renderInline(arg.value);
-            if (cmd === "textbf") {
-              html += "<strong>" + inner + "</strong>";
-            } else if (cmd === "texttt") {
-              html += "<code>" + inner + "</code>";
+            if (cmd === "set") {
+              let trimmed = arg.value.trim();
+              if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+                trimmed = trimmed.slice(1, -1).trim();
+              }
+              html += '<span class="set-chip">{' + renderInline(trimmed) + "}</span>";
             } else {
-              html += "<em>" + inner + "</em>";
+              const inner = cmd === "texttt" ? escapeHtml(arg.value) : renderInline(arg.value);
+              if (cmd === "textbf") {
+                html += "<strong>" + inner + "</strong>";
+              } else if (cmd === "texttt") {
+                html += "<code>" + inner + "</code>";
+              } else {
+                html += "<em>" + inner + "</em>";
+              }
             }
             i = arg.nextIndex;
             continue;
           }
+        }
+
+        const fracMatch = rest.match(/^\\frac(?![a-zA-Z])/);
+        if (fracMatch) {
+          const num = readBracedArg(text, i + fracMatch[0].length);
+          const den = num ? readBracedArg(text, num.nextIndex) : null;
+          if (num && den) {
+            const tex = "\\frac{" + num.value + "}{" + den.value + "}";
+            html +=
+              '<span class="math-inline" data-tex="' +
+              escapeHtml(tex) +
+              '">' +
+              formatMathFallback(tex) +
+              "</span>";
+            i = den.nextIndex;
+            continue;
+          }
+        }
+
+        const symMatch = rest.match(/^\\([a-zA-Z]+)/);
+        if (symMatch && BARE_MATH_SYMBOLS[symMatch[1]]) {
+          const cmd = "\\" + symMatch[1];
+          html +=
+            '<span class="math-inline" data-tex="' +
+            cmd +
+            '">' +
+            BARE_MATH_SYMBOLS[symMatch[1]] +
+            "</span>";
+          i += symMatch[0].length;
+          continue;
         }
       }
 
@@ -216,7 +321,7 @@
 
       if (src[cursor] === "\\") {
         const rest = src.slice(cursor);
-        const blockMatch = rest.match(/^\\(title|section|subsection|2048board|2048Board)\b/);
+        const blockMatch = rest.match(/^\\(title|section|subsection|conjecture|Conjecture|2048board|2048Board)\b/);
         if (blockMatch) {
           const cmd = blockMatch[1].toLowerCase();
           if (cmd === "2048board") {
@@ -232,6 +337,29 @@
                 caption: arg3.value.trim(),
               });
               cursor = arg3.nextIndex;
+              proseStart = cursor;
+              continue;
+            }
+          } else if (cmd === "conjecture") {
+            const arg1 = readBracedArg(src, cursor + blockMatch[0].length);
+            if (arg1) {
+              const arg2 = readBracedArg(src, arg1.nextIndex);
+              emitProseParagraphs(src.slice(proseStart, cursor), nodes);
+              if (arg2) {
+                nodes.push({
+                  type: "conjecture",
+                  title: arg1.value.trim(),
+                  body: arg2.value.trim(),
+                });
+                cursor = arg2.nextIndex;
+              } else {
+                nodes.push({
+                  type: "conjecture",
+                  title: "Conjecture",
+                  body: arg1.value.trim(),
+                });
+                cursor = arg1.nextIndex;
+              }
               proseStart = cursor;
               continue;
             }
@@ -377,11 +505,32 @@
     );
   }
 
+  function renderConjectureHtml(node) {
+    const bodyNodes = [];
+    emitProseParagraphs(node.body, bodyNodes);
+    const bodyHtml = bodyNodes.length
+      ? bodyNodes.map((n) => "<p>" + renderInline(n.text) + "</p>").join("")
+      : "<p>" + renderInline(node.body) + "</p>";
+
+    return (
+      '<aside class="conjecture-box">' +
+      '<div class="conjecture-header">' +
+      renderInline(node.title || "Conjecture") +
+      "</div>" +
+      '<div class="conjecture-body">' +
+      bodyHtml +
+      "</div>" +
+      "</aside>"
+    );
+  }
+
   function renderCompiledBody(nodes) {
     let html = "";
     for (const node of nodes) {
       if (node.type === "board") {
         html += '<div class="board-row">' + renderBoardHtml(node) + "</div>";
+      } else if (node.type === "conjecture") {
+        html += renderConjectureHtml(node);
       } else if (node.type === "section") {
         html += '<h2 class="article-section">' + renderInline(node.text) + "</h2>";
       } else if (node.type === "subsection") {
@@ -426,7 +575,7 @@
         const compiled = parseArticle(text);
         if (compiled.title && titleEl) {
           titleEl.textContent = compiled.title;
-          document.title = compiled.title + " | VaalbaraSpace";
+          document.title = compiled.title + " | Vaalbara Space";
         }
         if (bodyEl) {
           bodyEl.innerHTML = renderCompiledBody(compiled.nodes);
